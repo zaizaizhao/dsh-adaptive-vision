@@ -42,6 +42,15 @@
   "publishConfig": {
     "access": "public"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zaizaizhao/dsh-adaptive-vision.git",
+    "directory": "packages/bundle"
+  },
+  "homepage": "https://github.com/zaizaizhao/dsh-adaptive-vision/tree/main/packages/bundle#readme",
+  "bugs": {
+    "url": "https://github.com/zaizaizhao/dsh-adaptive-vision/issues"
+  },
   "engines": {
     "node": "^22.19.0 || >=24.0.0"
   },

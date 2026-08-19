@@ -18,6 +18,14 @@
     "check": "pnpm run typecheck && pnpm run test && pnpm run build && pnpm run lint:package && pnpm run verify:release"
   },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zaizaizhao/dsh-adaptive-vision.git"
+  },
+  "homepage": "https://github.com/zaizaizhao/dsh-adaptive-vision#readme",
+  "bugs": {
+    "url": "https://github.com/zaizaizhao/dsh-adaptive-vision/issues"
+  },
   "engines": {
     "node": "^22.19.0 || >=24.0.0"
   },
