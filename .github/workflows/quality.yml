@@ -1,0 +1,78 @@
+name: quality
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  packages:
+    name: packages / Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22.19.0, 24.x]
+    steps:
+      - name: Check out plugin
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install pnpm
+        uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
+        with:
+          version: 11.7.0
+          run_install: false
+      - name: Install Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Verify packages
+        run: pnpm run check
+
+  harness:
+    name: assembled Harness smoke
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out plugin
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: dsh-adaptive-vision
+      - name: Check out compatible Harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: zaizaizhao/deepseek-harness
+          ref: 60e1c9bf7ba11021322b103b6604de83605dc8b6
+          path: deepseek-harness
+      - name: Install pnpm
+        uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
+        with:
+          version: 11.7.0
+          run_install: false
+      - name: Install Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24.x
+          cache: pnpm
+          cache-dependency-path: |
+            dsh-adaptive-vision/pnpm-lock.yaml
+            deepseek-harness/pnpm-lock.yaml
+      - name: Install plugin dependencies
+        working-directory: dsh-adaptive-vision
+        run: pnpm install --frozen-lockfile
+      - name: Install Harness dependencies
+        working-directory: deepseek-harness
+        run: pnpm install --frozen-lockfile
+      - name: Verify assembled tarballs
+        working-directory: dsh-adaptive-vision
+        env:
+          DSH_REPO: ../deepseek-harness
+        run: pnpm run verify:harness

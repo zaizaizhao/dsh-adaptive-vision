@@ -1,0 +1,13 @@
+# Install both runtime halves. A package dependency makes the Client
+# resolvable, but only a Loader row makes its dsh.client bundle discoverable.
+- insert:
+    - id: adaptive-vision
+      name: dsh-adaptive-vision-host
+      config:
+        # These are Harness provider/model identifiers, not credentials.
+        # Override this row in the profile patch or set both environment values.
+        visionProvider: !!js process.env.DSH_VISION_PROVIDER
+        visionModel: !!js process.env.DSH_VISION_MODEL
+
+    - id: adaptive-vision-client
+      name: dsh-adaptive-vision-client
